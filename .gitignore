@@ -1,101 +1,33 @@
+# Cloudflare / Node
+.dev.vars
+.env
+.env.*
+!.env.example
+node_modules/
+.wrangler/
+dist/
+*.local
+
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib64/
-parts/
-sdist/
-var/
-wheels/
+*.pyo
+*.pyd
+venv/
+.venv/
 *.egg-info/
-.installed.cfg
 *.egg
 
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Streamlit
-.streamlit/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Temporary files
-tmp/
-temp/
-*.tmp
-
-# Flutter/Dart
+# Flutter / Dart
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-.packages
-.pub-cache/
-.pub/
+*.dart_snapshot
 build/
-flutter_*.log
+.packages
 
-# Flutter iOS
-ios/Flutter/.last_build_id
-ios/Flutter/Flutter.framework
-ios/Flutter/Flutter.podspec
-ios/Pods/
-ios/.symlinks/
-ios/Flutter/Generated.xcconfig
-ios/Flutter/flutter_export_environment.sh
-
-# Flutter Android
-android/.gradle/
-android/captures/
-android/gradlew
-android/gradlew.bat
-android/local.properties
-android/key.properties
-android/.idea/
-android/app/debug
-android/app/profile
-android/app/release
-
-# Flutter Web
-web/flutter_service_worker.js
-web/index.html
-web/main.dart.js
-web/main.dart.js.map
-
-# Flutter/Dart (mobile_app)
-mobile_app/.dart_tool/
-mobile_app/.flutter-plugins
-mobile_app/.flutter-plugins-dependencies
-mobile_app/.packages
-mobile_app/.pub-cache/
-mobile_app/.pub/
-mobile_app/build/
-mobile_app/ios/Flutter/Generated.xcconfig
-mobile_app/ios/Flutter/flutter_export_environment.sh
-mobile_app/ios/Pods/
-mobile_app/ios/.symlinks/
-mobile_app/android/.gradle/
-mobile_app/android/app/build/
-mobile_app/android/local.properties
-mobile_app/android/key.properties
-mobile_app/*.iml
-mobile_app/.metadata
+# Mobile binaries
+*.apk
+*.aab
+*.ipa
+*.dSYM

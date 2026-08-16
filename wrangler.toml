@@ -1,0 +1,8 @@
+name = "resume-workshop-app"
+compatibility_date = "2024-01-01"
+
+# Set env vars in Cloudflare Pages → Settings → Environment Variables
+# Do NOT put real values here — this file is committed to git
+# [vars]
+# SUPABASE_URL = ""
+# SUPABASE_ANON_KEY = ""
