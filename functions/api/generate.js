@@ -57,6 +57,17 @@ export async function onRequestPost({ request, env, data }) {
       model_used: model
     })
   });
+
+  if (!saveR.ok) {
+    // Content was generated — return it with a warning so the student can copy it.
+    // Do not claim it was saved.
+    return json({
+      resume_text, cover_letter_text, change_note, missing_info_checklist,
+      id: null,
+      save_warning: 'Content generated but could not be saved to your account. Copy it now before leaving this page.'
+    });
+  }
+
   const saved = await saveR.json();
   const doc = Array.isArray(saved) ? saved[0] : saved;
 

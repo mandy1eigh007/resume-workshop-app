@@ -1,3 +1,4 @@
+# Cloudflare / Node
 .dev.vars
 .env
 .env.*
@@ -6,3 +7,27 @@ node_modules/
 .wrangler/
 dist/
 *.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+*.egg-info/
+*.egg
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.dart_snapshot
+build/
+.packages
+
+# Mobile binaries
+*.apk
+*.aab
+*.ipa
+*.dSYM

@@ -25,8 +25,14 @@ Acceptance tests from the Wire build directive. Tests marked PASS-CODE are verif
 - For RLS test: sign in as User A, save a profile; sign in as User B, call `GET /api/profile` — must return null
 - For AI test: set `AI_API_KEY` env var in Cloudflare Pages, generate with a real job posting
 
+**Revision 2 fixes (per Codex review-response):**
+1. `.gitignore` — added Python/Flutter/mobile/binary ignores alongside Cloudflare ones
+2. `profile.js` — changed first-time upsert from `PUT ?id=eq.{id}` (silently no-ops on missing row) to `POST` with `Prefer: resolution=merge-duplicates` (correct PostgREST upsert)
+3. `generate.js` — added `saveR.ok` check; on save failure returns content + `save_warning` instead of claiming saved; frontend shows the warning to the student
+4. `delete-account.js` — rewritten to fail closed: sequential per-table deletes, each checked before continuing; auth user only deleted after all application data confirmed deleted
+
 **Known deviation from base spec:**
-- Repo `main` branch contains GitHub Copilot auto-generated Flutter/Python content (pre-existing, not from this build). This PR only adds files to `feature/mvp-scaffold`. Codex should decide whether to clean `main` before or after merge.
+- Repo `main` branch contains GitHub Copilot auto-generated Flutter/Python content (pre-existing, not from this build). This PR only adds files to `feature/mvp-scaffold`. Codex to decide on main cleanup.
 
 **Database tests:**
 - Per project rules, database behavior is not mocked. Tests requiring live Supabase are explicitly marked NEEDS-LIVE.

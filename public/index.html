@@ -638,7 +638,11 @@ document.getElementById('generateBtn').addEventListener('click', async () => {
     document.getElementById('changeNoteOutput').textContent = result.change_note || '';
     document.getElementById('missingInfoOutput').innerHTML  = formatMissing(result.missing_info_checklist || '');
     document.getElementById('generateResults').classList.remove('hidden');
-    setStatus('generateStatus', 'Generated. Review carefully before using.', 'ok');
+    if (result.save_warning) {
+      setStatus('generateStatus', result.save_warning, 'err');
+    } else {
+      setStatus('generateStatus', 'Generated. Review carefully before using.', 'ok');
+    }
   } catch (err) {
     setStatus('generateStatus', 'Error: ' + err.message, 'err');
   } finally {

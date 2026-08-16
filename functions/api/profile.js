@@ -26,8 +26,10 @@ export async function onRequestPut({ request, env, data }) {
   const { id: _id, created_at: _ca, ...safe } = body;
   safe.updated_at = new Date().toISOString();
 
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}`, {
-    method: 'PUT',
+  // POST with resolution=merge-duplicates is the correct PostgREST upsert path.
+  // PUT filtered by id only updates existing rows; on first save (no row yet) it silently no-ops.
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles`, {
+    method: 'POST',
     headers: { ...sbHeaders(token, env), Prefer: 'resolution=merge-duplicates,return=representation' },
     body: JSON.stringify({ id: user.id, ...safe })
   });
