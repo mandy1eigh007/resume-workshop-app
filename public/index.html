@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Workshop</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Auth screen -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h1>Resume Workshop</h1>
+    <p>Build a truthful, job-specific construction resume and cover letter.</p>
+    <p class="auth-desc">Sign in to save your work history and generate tailored drafts.</p>
+    <button id="signInBtn" class="btn-primary btn-large">Sign in with Google</button>
+    <p class="auth-warning">AI generates drafts only. Review everything before using. Do not submit without checking accuracy.</p>
+  </div>
+</div>
+
+<!-- App shell -->
+<div id="app" class="app-shell hidden">
+  <nav class="sidebar">
+    <div class="sidebar-brand">Resume Workshop</div>
+    <div class="sidebar-user" id="userLabel"></div>
+    <ul class="nav-list">
+      <li><a href="#" class="nav-link" data-view="profile">Profile</a></li>
+      <li><a href="#" class="nav-link" data-view="work-history">Work History</a></li>
+      <li><a href="#" class="nav-link" data-view="career-summary">Career Summary</a></li>
+      <li><a href="#" class="nav-link" data-view="job-target">Target Job</a></li>
+      <li><a href="#" class="nav-link" data-view="generate">Generate</a></li>
+      <li><a href="#" class="nav-link" data-view="outputs">Saved Outputs</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <button id="signOutBtn" class="btn-text">Sign out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- PROFILE -->
+    <section id="view-profile" class="view hidden">
+      <h2>My Profile</h2>
+      <p class="view-sub">Your profile is used to generate your resume. Fill in what you know — missing items show up in the checklist.</p>
+      <form id="profileForm" class="form-grid" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="pPrefName">Preferred Name <span class="req">*</span></label>
+            <input id="pPrefName" name="preferred_name" required placeholder="Name you go by">
+          </div>
+          <div class="field">
+            <label for="pLegalName">Legal Name (if different)</label>
+            <input id="pLegalName" name="legal_name" placeholder="Only if different from preferred name">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pCity">City</label>
+            <input id="pCity" name="city" placeholder="Seattle">
+          </div>
+          <div class="field field-sm">
+            <label for="pState">State</label>
+            <input id="pState" name="state" value="WA" maxlength="2">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pPhone">Phone (optional)</label>
+            <input id="pPhone" name="phone" type="tel" placeholder="Only if you want it on the resume">
+          </div>
+          <div class="field">
+            <label for="pEmail">Contact Email (optional)</label>
+            <input id="pEmail" name="email" type="email" placeholder="Email to show on resume">
+          </div>
+        </div>
+        <div class="field">
+          <label for="pCerts">Certifications &amp; Training</label>
+          <textarea id="pCerts" name="certifications" rows="3" placeholder="One per line: OSHA 10, Flagger Cert, First Aid/CPR&#10;Only list what you actually completed."></textarea>
+        </div>
+        <div class="field">
+          <label for="pEdu">Education &amp; Training Programs</label>
+          <textarea id="pEdu" name="education" rows="3" placeholder="One per line: School or program name, dates if known"></textarea>
+        </div>
+        <div class="field">
+          <label for="pTrades">Trade Interests</label>
+          <textarea id="pTrades" name="trade_interests" rows="2" placeholder="One per line: Electrical, Carpentry, HVAC, General Labor, etc."></textarea>
+        </div>
+        <div class="field">
+          <label for="pSkills">General Skills Summary</label>
+          <textarea id="pSkills" name="skills_summary" rows="4" placeholder="A few honest sentences about your skills, work style, and what you bring. No fluff."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Profile</button>
+          <span class="status-msg" id="profileStatus"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- WORK HISTORY -->
+    <section id="view-work-history" class="view hidden">
+      <h2>Work History</h2>
+      <p class="view-sub">Add each job you've had. Write what you <em>actually did</em> in plain language — the AI translates it into resume language.</p>
+      <div class="callout">Do not paste tax records, SSNs, claim numbers, or account screenshots. Use those to find facts, then type only the job-history facts into this form.</div>
+      <button class="btn-primary" id="addWorkBtn">Add Job Entry</button>
+
+      <div id="workEntryForm" class="entry-form hidden">
+        <h3 id="workFormHeading">Add Job Entry</h3>
+        <input type="hidden" id="wfId">
+        <div class="field-row">
+          <div class="field">
+            <label for="wfEmployer">Employer Name <span class="req">*</span></label>
+            <input id="wfEmployer" required placeholder="Company or payroll name">
+          </div>
+          <div class="field">
+            <label for="wfTitle">Job Title <span class="req">*</span></label>
+            <input id="wfTitle" required placeholder="Your job title">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="wfStart">Start Date</label>
+            <input id="wfStart" placeholder="Month/Year or just Year">
+          </div>
+          <div class="field">
+            <label for="wfEnd">End Date</label>
+            <input id="wfEnd" placeholder="Month/Year, Year, or Current">
+          </div>
+        </div>
+        <div class="field">
+          <label for="wfLocation">Location (optional)</label>
+          <input id="wfLocation" placeholder="City, State">
+        </div>
+        <div class="field">
+          <label for="wfJobDesc">Original Job Description (optional)</label>
+          <textarea id="wfJobDesc" rows="3" placeholder="Paste the job description if you have it."></textarea>
+        </div>
+        <div class="field">
+          <label for="wfNotes">What I Actually Did <span class="req">*</span></label>
+          <textarea id="wfNotes" required rows="5" placeholder="Plain language is fine. Tasks, tools, responsibilities? No resume language needed."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" id="saveWorkBtn">Save Entry</button>
+          <button class="btn-secondary" id="cancelWorkBtn">Cancel</button>
+          <span class="status-msg" id="workStatus"></span>
+        </div>
+      </div>
+
+      <div id="workHistoryList" class="entry-list"></div>
+    </section>
+
+    <!-- CAREER SUMMARY -->
+    <section id="view-career-summary" class="view hidden">
+      <h2>Career Summary</h2>
+      <p class="view-sub">A summary built from your work history and profile. The AI uses this when generating your resume. Edit it directly.</p>
+      <div class="field">
+        <label for="summaryText">Career Summary</label>
+        <textarea id="summaryText" rows="10" placeholder="Your career summary goes here. Click 'Build from Work History' to pre-fill, or write one directly."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" id="buildSummaryBtn">Build from Work History</button>
+        <button class="btn-primary" id="saveSummaryBtn">Save Summary</button>
+        <span class="status-msg" id="summaryStatus"></span>
+      </div>
+    </section>
+
+    <!-- TARGET JOB -->
+    <section id="view-job-target" class="view hidden">
+      <h2>Target Job</h2>
+      <p class="view-sub">Paste the job posting you want to apply for. Save it before it disappears.</p>
+      <div class="callout">The job posting is the answer key for the resume. The AI uses its exact keywords — but only where your real experience supports them.</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="jtTitle">Job Title</label>
+          <input id="jtTitle" placeholder="Title from the posting">
+        </div>
+        <div class="field">
+          <label for="jtCompany">Company</label>
+          <input id="jtCompany" placeholder="Company name">
+        </div>
+      </div>
+      <div class="field">
+        <label for="jtPosting">Full Job Posting <span class="req">*</span></label>
+        <textarea id="jtPosting" rows="14" required placeholder="Paste the complete job posting text here."></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" id="saveTargetBtn">Save Job Posting</button>
+        <span class="status-msg" id="targetStatus"></span>
+      </div>
+      <div id="savedTargetsList" class="saved-list"></div>
+    </section>
+
+    <!-- GENERATE -->
+    <section id="view-generate" class="view hidden">
+      <h2>Generate Resume &amp; Cover Letter</h2>
+      <div class="warning">AI generates a draft only. Review everything before using. Do not submit without checking accuracy.</div>
+      <p class="view-sub">Select a saved job posting and click Generate. The AI uses your profile, work history, and career summary — no facts are invented.</p>
+      <div class="field">
+        <label for="genTargetSelect">Select Job Target <span class="req">*</span></label>
+        <select id="genTargetSelect">
+          <option value="">-- Choose a saved job posting --</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="generateBtn">Generate Resume &amp; Cover Letter</button>
+      <span class="status-msg" id="generateStatus"></span>
+
+      <div id="generateResults" class="generate-results hidden">
+        <div class="output-block">
+          <div class="output-block-header">
+            <h3>Resume Draft</h3>
+            <button class="btn-copy" data-copy-from="resumeOutput">Copy</button>
+          </div>
+          <div class="warning-sm">Review carefully. Correct any errors before using.</div>
+          <textarea id="resumeOutput" class="output-textarea" rows="22"></textarea>
+        </div>
+        <div class="output-block">
+          <div class="output-block-header">
+            <h3>Cover Letter Draft</h3>
+            <button class="btn-copy" data-copy-from="coverOutput">Copy</button>
+          </div>
+          <textarea id="coverOutput" class="output-textarea" rows="12"></textarea>
+        </div>
+        <div class="output-block">
+          <div class="output-block-header"><h3>What Changed &amp; Why</h3></div>
+          <div id="changeNoteOutput" class="output-prose"></div>
+        </div>
+        <div class="output-block missing-block">
+          <div class="output-block-header"><h3>Missing Info Checklist</h3></div>
+          <div id="missingInfoOutput" class="output-prose"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-secondary" id="downloadTxtBtn">Download as .txt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAVED OUTPUTS -->
+    <section id="view-outputs" class="view hidden">
+      <h2>Saved Outputs</h2>
+      <p class="view-sub">Previously generated resumes and cover letters. Select one to view and copy.</p>
+      <div id="outputsList" class="saved-list"></div>
+      <div id="outputDetail" class="output-detail hidden">
+        <button class="btn-secondary" id="backToOutputsBtn">Back to list</button>
+        <div class="output-block">
+          <div class="output-block-header">
+            <h3>Resume</h3>
+            <button class="btn-copy" data-copy-from="detailResume">Copy</button>
+          </div>
+          <textarea id="detailResume" class="output-textarea" rows="22" readonly></textarea>
+        </div>
+        <div class="output-block">
+          <div class="output-block-header">
+            <h3>Cover Letter</h3>
+            <button class="btn-copy" data-copy-from="detailCover">Copy</button>
+          </div>
+          <textarea id="detailCover" class="output-textarea" rows="12" readonly></textarea>
+        </div>
+        <div class="output-block">
+          <h3>Missing Info Checklist</h3>
+          <div id="detailMissing" class="output-prose"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+
+let sb = null;
+let me = null;
+let tok = null;
+
+async function boot() {
+  let cfg;
+  try {
+    const r = await fetch('/api/config');
+    cfg = await r.json();
+  } catch {
+    showError('Could not connect to the server. Please refresh.');
+    return;
+  }
+
+  sb = supabase.createClient(cfg.supabase_url, cfg.supabase_anon_key);
+
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    if (session) {
+      me = session.user;
+      tok = session.access_token;
+      document.getElementById('userLabel').textContent = me.email;
+      show('app');
+      hide('authScreen');
+      await navigate('profile');
+    } else {
+      me = null; tok = null;
+      hide('app');
+      show('authScreen');
+    }
+  });
+
+  await sb.auth.getSession();
+}
+
+document.getElementById('signInBtn').addEventListener('click', async () => {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+});
+
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+});
+
+document.querySelectorAll('.nav-link').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    navigate(a.dataset.view);
+  });
+});
+
+async function navigate(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  const vEl = document.getElementById('view-' + v);
+  if (vEl) vEl.classList.remove('hidden');
+  const nEl = document.querySelector('[data-view="' + v + '"]');
+  if (nEl) nEl.classList.add('active');
+
+  switch (v) {
+    case 'profile':        await loadProfile(); break;
+    case 'work-history':   await loadWorkHistory(); break;
+    case 'career-summary': await loadSummary(); break;
+    case 'job-target':     await loadTargets(); break;
+    case 'generate':       await loadTargetsForSelect(); break;
+    case 'outputs':        await loadOutputs(); break;
+  }
+}
+
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }
+  };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch('/api' + path, opts);
+  if (r.status === 204) return null;
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Request failed (' + r.status + ')');
+  return data;
+}
+
+// ---- PROFILE ----
+async function loadProfile() {
+  try {
+    const p = await api('GET', '/profile');
+    if (p) fillProfileForm(p);
+  } catch { /* empty is fine */ }
+}
+
+function fillProfileForm(p) {
+  const f = document.getElementById('profileForm');
+  f.preferred_name.value = p.preferred_name || '';
+  f.legal_name.value     = p.legal_name || '';
+  f.city.value           = p.city || '';
+  f.state.value          = p.state || 'WA';
+  f.phone.value          = p.phone || '';
+  f.email.value          = p.email || '';
+  document.getElementById('pCerts').value  = arrToLines(p.certifications);
+  document.getElementById('pEdu').value    = arrToLines(p.education);
+  document.getElementById('pTrades').value = arrToLines(p.trade_interests);
+  f.skills_summary.value = p.skills_summary || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  setStatus('profileStatus', 'Saving...', '');
+  try {
+    await api('PUT', '/profile', {
+      preferred_name:  f.preferred_name.value.trim(),
+      legal_name:      f.legal_name.value.trim() || null,
+      city:            f.city.value.trim(),
+      state:           f.state.value.trim().toUpperCase() || 'WA',
+      phone:           f.phone.value.trim() || null,
+      email:           f.email.value.trim() || null,
+      certifications:  linesToArr(document.getElementById('pCerts').value),
+      education:       linesToArr(document.getElementById('pEdu').value),
+      trade_interests: linesToArr(document.getElementById('pTrades').value),
+      skills_summary:  f.skills_summary.value.trim()
+    });
+    setStatus('profileStatus', 'Saved', 'ok');
+  } catch (err) {
+    setStatus('profileStatus', 'Error: ' + err.message, 'err');
+  }
+});
+
+// ---- WORK HISTORY ----
+document.getElementById('addWorkBtn').addEventListener('click', () => openWorkForm(null));
+document.getElementById('cancelWorkBtn').addEventListener('click', closeWorkForm);
+document.getElementById('saveWorkBtn').addEventListener('click', saveWorkEntry);
+
+async function loadWorkHistory() {
+  const list = document.getElementById('workHistoryList');
+  list.innerHTML = '<p class="loading">Loading...</p>';
+  try {
+    const entries = await api('GET', '/work-history');
+    renderWorkHistory(entries || []);
+  } catch (err) {
+    list.innerHTML = '<p class="err">Error: ' + esc(err.message) + '</p>';
+  }
+}
+
+function renderWorkHistory(entries) {
+  const list = document.getElementById('workHistoryList');
+  if (!entries.length) {
+    list.innerHTML = '<p class="empty">No job entries yet. Click "Add Job Entry" to start.</p>';
+    return;
+  }
+  list.innerHTML = entries.map(e => `
+    <div class="entry-card">
+      <div class="entry-card-main">
+        <strong>${esc(e.employer)}</strong> &mdash; ${esc(e.job_title)}
+        <span class="entry-dates">${esc(e.start_date || '')}${e.end_date ? ' &ndash; ' + esc(e.end_date) : ''}</span>
+        ${e.location ? '<span class="entry-loc">' + esc(e.location) + '</span>' : ''}
+      </div>
+      <div class="entry-card-notes">${esc((e.student_notes || '').slice(0, 120))}${e.student_notes && e.student_notes.length > 120 ? '...' : ''}</div>
+      <div class="entry-card-actions">
+        <button class="btn-sm" onclick="openWorkForm('${esc(e.id)}')">Edit</button>
+        <button class="btn-sm btn-danger" onclick="deleteWorkEntry('${esc(e.id)}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openWorkForm(id) {
+  const form = document.getElementById('workEntryForm');
+  document.getElementById('workFormHeading').textContent = id ? 'Edit Job Entry' : 'Add Job Entry';
+  clearWorkForm();
+  if (id) {
+    try {
+      const entries = await api('GET', '/work-history');
+      const e = (entries || []).find(x => x.id === id);
+      if (e) {
+        document.getElementById('wfId').value       = e.id;
+        document.getElementById('wfEmployer').value = e.employer || '';
+        document.getElementById('wfTitle').value    = e.job_title || '';
+        document.getElementById('wfStart').value    = e.start_date || '';
+        document.getElementById('wfEnd').value      = e.end_date || '';
+        document.getElementById('wfLocation').value = e.location || '';
+        document.getElementById('wfJobDesc').value  = e.job_description_text || '';
+        document.getElementById('wfNotes').value    = e.student_notes || '';
+      }
+    } catch { /* ok */ }
+  }
+  form.classList.remove('hidden');
+  document.getElementById('wfEmployer').focus();
+}
+
+function closeWorkForm() {
+  document.getElementById('workEntryForm').classList.add('hidden');
+  clearWorkForm();
+}
+
+function clearWorkForm() {
+  ['wfId','wfEmployer','wfTitle','wfStart','wfEnd','wfLocation','wfJobDesc','wfNotes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  setStatus('workStatus', '', '');
+}
+
+async function saveWorkEntry() {
+  const id           = document.getElementById('wfId').value;
+  const employer     = document.getElementById('wfEmployer').value.trim();
+  const job_title    = document.getElementById('wfTitle').value.trim();
+  const student_notes = document.getElementById('wfNotes').value.trim();
+
+  if (!employer || !job_title || !student_notes) {
+    setStatus('workStatus', 'Employer, title, and "What I Actually Did" are required.', 'err');
+    return;
+  }
+
+  const payload = {
+    employer, job_title,
+    start_date: document.getElementById('wfStart').value.trim(),
+    end_date:   document.getElementById('wfEnd').value.trim(),
+    location:   document.getElementById('wfLocation').value.trim(),
+    job_description_text: document.getElementById('wfJobDesc').value.trim(),
+    student_notes
+  };
+
+  setStatus('workStatus', 'Saving...', '');
+  try {
+    if (id) {
+      await api('PUT', '/work-history?id=' + encodeURIComponent(id), payload);
+    } else {
+      await api('POST', '/work-history', payload);
+    }
+    closeWorkForm();
+    await loadWorkHistory();
+  } catch (err) {
+    setStatus('workStatus', 'Error: ' + err.message, 'err');
+  }
+}
+
+async function deleteWorkEntry(id) {
+  if (!confirm('Delete this job entry?')) return;
+  try {
+    await api('DELETE', '/work-history?id=' + encodeURIComponent(id));
+    await loadWorkHistory();
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+// ---- CAREER SUMMARY ----
+async function loadSummary() {
+  try {
+    const s = await api('GET', '/career-summary');
+    if (s) document.getElementById('summaryText').value = s.summary_text || '';
+  } catch { /* ok */ }
+}
+
+document.getElementById('buildSummaryBtn').addEventListener('click', async () => {
+  setStatus('summaryStatus', 'Building...', '');
+  try {
+    const [profile, history] = await Promise.all([
+      api('GET', '/profile'),
+      api('GET', '/work-history')
+    ]);
+    const p = profile || {};
+    const lines = [
+      p.preferred_name ? 'Name: ' + p.preferred_name : '',
+      p.city ? 'Location: ' + p.city + (p.state ? ', ' + p.state : '') : '',
+      p.skills_summary ? 'Skills: ' + p.skills_summary : '',
+      '',
+      'Work History:',
+      ...(history || []).map(e =>
+        '- ' + e.employer + ' (' + (e.job_title || 'unknown title') + ')' +
+        (e.start_date ? ', ' + e.start_date : '') +
+        (e.end_date ? ' to ' + e.end_date : '') + ': ' +
+        (e.student_notes || '').slice(0, 200)
+      )
+    ].filter(Boolean);
+    document.getElementById('summaryText').value = lines.join('\n');
+    setStatus('summaryStatus', 'Built from saved data. Edit and save.', 'ok');
+  } catch (err) {
+    setStatus('summaryStatus', 'Error: ' + err.message, 'err');
+  }
+});
+
+document.getElementById('saveSummaryBtn').addEventListener('click', async () => {
+  const text = document.getElementById('summaryText').value.trim();
+  if (!text) { setStatus('summaryStatus', 'Summary is empty.', 'err'); return; }
+  setStatus('summaryStatus', 'Saving...', '');
+  try {
+    await api('POST', '/career-summary', { summary_text: text });
+    setStatus('summaryStatus', 'Saved', 'ok');
+  } catch (err) {
+    setStatus('summaryStatus', 'Error: ' + err.message, 'err');
+  }
+});
+
+// ---- TARGET JOB ----
+async function loadTargets() {
+  const list = document.getElementById('savedTargetsList');
+  list.innerHTML = '';
+  try {
+    const targets = await api('GET', '/job-targets');
+    if (!targets || !targets.length) {
+      list.innerHTML = '<p class="empty">No saved postings yet.</p>';
+      return;
+    }
+    list.innerHTML = '<p class="list-heading">Saved Postings</p>' + targets.map(t => `
+      <div class="saved-item">
+        <strong>${esc(t.target_title || '(no title)')}</strong>
+        ${t.company ? '&mdash; ' + esc(t.company) : ''}
+        <span class="entry-dates">${new Date(t.created_at).toLocaleDateString()}</span>
+        <div class="saved-preview">${esc(t.posting_text.slice(0, 150))}...</div>
+      </div>
+    `).join('');
+  } catch (err) {
+    list.innerHTML = '<p class="err">Error: ' + esc(err.message) + '</p>';
+  }
+}
+
+document.getElementById('saveTargetBtn').addEventListener('click', async () => {
+  const posting_text = document.getElementById('jtPosting').value.trim();
+  if (!posting_text) { setStatus('targetStatus', 'Posting text is required.', 'err'); return; }
+  setStatus('targetStatus', 'Saving...', '');
+  try {
+    await api('POST', '/job-targets', {
+      target_title: document.getElementById('jtTitle').value.trim(),
+      company:      document.getElementById('jtCompany').value.trim(),
+      posting_text
+    });
+    document.getElementById('jtTitle').value = '';
+    document.getElementById('jtCompany').value = '';
+    document.getElementById('jtPosting').value = '';
+    setStatus('targetStatus', 'Posting saved', 'ok');
+    await loadTargets();
+  } catch (err) {
+    setStatus('targetStatus', 'Error: ' + err.message, 'err');
+  }
+});
+
+// ---- GENERATE ----
+async function loadTargetsForSelect() {
+  const sel = document.getElementById('genTargetSelect');
+  sel.innerHTML = '<option value="">-- Choose a saved job posting --</option>';
+  try {
+    const targets = await api('GET', '/job-targets');
+    (targets || []).forEach(t => {
+      const o = document.createElement('option');
+      o.value = t.id;
+      o.textContent = (t.target_title || '(no title)') +
+        (t.company ? ' — ' + t.company : '') +
+        ' (' + new Date(t.created_at).toLocaleDateString() + ')';
+      sel.appendChild(o);
+    });
+  } catch { /* ok */ }
+}
+
+document.getElementById('generateBtn').addEventListener('click', async () => {
+  const job_target_id = document.getElementById('genTargetSelect').value;
+  if (!job_target_id) { setStatus('generateStatus', 'Select a job posting first.', 'err'); return; }
+
+  setStatus('generateStatus', 'Generating — this may take 20–40 seconds...', '');
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('generateResults').classList.add('hidden');
+
+  try {
+    const result = await api('POST', '/generate', { job_target_id });
+    document.getElementById('resumeOutput').value  = result.resume_text || '';
+    document.getElementById('coverOutput').value   = result.cover_letter_text || '';
+    document.getElementById('changeNoteOutput').textContent = result.change_note || '';
+    document.getElementById('missingInfoOutput').innerHTML  = formatMissing(result.missing_info_checklist || '');
+    document.getElementById('generateResults').classList.remove('hidden');
+    setStatus('generateStatus', 'Generated. Review carefully before using.', 'ok');
+  } catch (err) {
+    setStatus('generateStatus', 'Error: ' + err.message, 'err');
+  } finally {
+    document.getElementById('generateBtn').disabled = false;
+  }
+});
+
+document.getElementById('downloadTxtBtn').addEventListener('click', () => {
+  const resume  = document.getElementById('resumeOutput').value;
+  const cover   = document.getElementById('coverOutput').value;
+  const change  = document.getElementById('changeNoteOutput').textContent;
+  const missing = document.getElementById('missingInfoOutput').textContent;
+  const text = [
+    '=== RESUME DRAFT ===\n', resume,
+    '\n\n=== COVER LETTER DRAFT ===\n', cover,
+    '\n\n=== WHAT CHANGED & WHY ===\n', change,
+    '\n\n=== MISSING INFO CHECKLIST ===\n', missing
+  ].join('');
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'resume-draft.txt';
+  a.click();
+});
+
+// ---- SAVED OUTPUTS ----
+async function loadOutputs() {
+  const list = document.getElementById('outputsList');
+  document.getElementById('outputDetail').classList.add('hidden');
+  list.innerHTML = '<p class="loading">Loading...</p>';
+  list.classList.remove('hidden');
+  try {
+    const outputs = await api('GET', '/outputs');
+    if (!outputs || !outputs.length) {
+      list.innerHTML = '<p class="empty">No saved outputs yet. Generate a resume first.</p>';
+      return;
+    }
+    list.innerHTML = outputs.map(o => `
+      <div class="saved-item clickable" onclick="loadOutputDetail('${esc(o.id)}')">
+        <span class="entry-dates">${new Date(o.created_at).toLocaleDateString()}</span>
+        ${o.model_used ? '<span class="entry-loc">' + esc(o.model_used) + '</span>' : ''}
+      </div>
+    `).join('');
+  } catch (err) {
+    list.innerHTML = '<p class="err">Error: ' + esc(err.message) + '</p>';
+  }
+}
+
+async function loadOutputDetail(id) {
+  try {
+    const o = await api('GET', '/outputs?id=' + encodeURIComponent(id));
+    if (!o) return;
+    document.getElementById('detailResume').value = o.resume_text || '';
+    document.getElementById('detailCover').value  = o.cover_letter_text || '';
+    document.getElementById('detailMissing').innerHTML = formatMissing(o.missing_info_checklist || '');
+    document.getElementById('outputsList').classList.add('hidden');
+    document.getElementById('outputDetail').classList.remove('hidden');
+  } catch (err) {
+    alert('Error: ' + err.message);
+  }
+}
+
+document.getElementById('backToOutputsBtn').addEventListener('click', () => {
+  document.getElementById('outputDetail').classList.add('hidden');
+  document.getElementById('outputsList').classList.remove('hidden');
+});
+
+// Copy buttons
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy-from]');
+  if (!btn) return;
+  const el = document.getElementById(btn.dataset.copyFrom);
+  if (!el) return;
+  navigator.clipboard.writeText(el.value || el.textContent).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  });
+});
+
+// Helpers
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status-msg' + (type === 'ok' ? ' status-ok' : type === 'err' ? ' status-err' : '');
+  if (type === 'ok') setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function arrToLines(val) {
+  if (!val) return '';
+  if (Array.isArray(val)) return val.join('\n');
+  return String(val);
+}
+
+function linesToArr(str) {
+  return (str || '').split('\n').map(s => s.trim()).filter(Boolean);
+}
+
+function formatMissing(text) {
+  if (!text) return '<p class="empty">No items flagged.</p>';
+  return text.split('\n').filter(Boolean).map(line =>
+    '<div class="missing-item">' + esc(line) + '</div>'
+  ).join('');
+}
+
+function showError(msg) {
+  document.body.innerHTML = '<div style="padding:2rem;font-family:sans-serif"><h2>Error</h2><p>' + esc(msg) + '</p></div>';
+}
+
+boot();
+</script>
+</body>
+</html>
